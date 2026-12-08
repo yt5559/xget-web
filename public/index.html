@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Xget 加速链接生成器</title>
+    <meta name="description" content="粘贴下载链接，自动生成基于你自己的 Xget 实例的加速链接。" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b1220" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Xget 加速链接生成器">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Xget 加速链接</strong>
+          <small>粘贴原链接 · 秒出加速直链</small>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <a class="link-btn" href="https://github.com/xixu-me/Xget" target="_blank" rel="noreferrer noopener">Xget 项目</a>
+        <button class="icon-btn" id="themeToggle" type="button" title="切换深色 / 浅色" aria-label="切换深色 / 浅色">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M5.6 5.6 4.1 4.1M19.9 19.9l-1.5-1.5M18.4 5.6l1.5-1.5M4.1 19.9l1.5-1.5" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="column">
+        <section class="card setup">
+          <div class="card-head">
+            <h2><span class="step">1</span> 你的加速域名</h2>
+            <span class="pill" id="domainStatus" hidden>已保存</span>
+          </div>
+          <div class="domain-row">
+            <div class="field">
+              <span class="field-prefix">https://</span>
+              <input
+                id="domain"
+                type="text"
+                inputmode="url"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="xget.example.com"
+                aria-label="Xget 加速域名"
+              />
+            </div>
+            <button class="btn" id="saveDomain" type="button">保存</button>
+          </div>
+          <p class="hint" id="domainHint">填入你部署好的 Xget 域名，只需域名本身，例如 <code>xget.example.com</code>。</p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2><span class="step">2</span> 粘贴下载链接</h2>
+            <span class="counter" id="lineCounter">0 条</span>
+          </div>
+
+          <div class="mode-tabs" role="tablist" aria-label="转换模式">
+            <button class="mode-tab is-active" id="modeForward" type="button" role="tab" aria-selected="true">
+              原链接 → 加速
+            </button>
+            <button class="mode-tab" id="modeReverse" type="button" role="tab" aria-selected="false">
+              加速 → 原链接
+            </button>
+          </div>
+
+          <textarea
+            id="links"
+            rows="7"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            placeholder="每行一个链接，可一次粘贴多条：&#10;https://github.com/owner/repo/releases/download/v1.0.0/app.zip&#10;https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/resolve/main/config.json"
+            aria-label="原始链接"
+          ></textarea>
+
+          <div class="chips" id="examples" aria-label="示例链接"></div>
+
+          <div class="toolbar">
+            <button class="btn primary" id="convertBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h13M12 5l7 7-7 7" />
+              </svg>
+              生成加速链接
+            </button>
+            <select id="platformSelect" aria-label="平台" title="平台识别"></select>
+            <button class="btn ghost" id="clearBtn" type="button">清空</button>
+          </div>
+          <p class="hint" id="tips">支持 GitHub、Hugging Face、npm、PyPI、Docker、Linux 镜像等 84 个平台前缀；识别失败的域名可手动指定平台。</p>
+        </section>
+      </section>
+
+      <section class="column">
+        <section class="card results-card">
+          <div class="card-head">
+            <h2><span class="step">3</span> 结果</h2>
+            <div class="head-actions">
+              <span class="counter" id="resultCounter" hidden>0 条</span>
+              <button class="btn ghost small" id="copyAllBtn" type="button" hidden>全部复制</button>
+            </div>
+          </div>
+
+          <ul class="results" id="resultList"></ul>
+
+          <div class="empty" id="emptyState">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <p>转换结果会显示在这里</p>
+          </div>
+        </section>
+
+        <section class="card api-card">
+          <details>
+            <summary>接口调用（脚本 / CI）</summary>
+            <pre><code>curl -s https://<span data-domain-label>你的域名</span>/api/convert \
+  -H 'content-type: application/json' \
+  -d '{"domain":"<span data-domain-label>你的域名</span>","url":"https://github.com/xixu-me/Xget/releases/download/v2.0.0/xget-v2.0.0.tar.gz"}'</code></pre>
+            <p class="hint">也支持 <code>urls</code>（数组）与 <code>text</code>（多行文本）字段，返回 JSON。</p>
+          </details>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>加速能力来自你自建的 <a href="https://github.com/xixu-me/Xget" target="_blank" rel="noreferrer noopener">Xget</a> 实例，本页面只做链接转换，不代理任何流量。</p>
+      <p class="footer-meta" id="footerMeta"></p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

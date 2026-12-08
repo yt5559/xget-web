@@ -1,0 +1,18 @@
+{
+  "name": "xget-link",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web UI + Worker that turns download links into Xget accelerated links",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "node scripts/build-standalone.mjs",
+    "preview:bundled": "node scripts/preview-standalone.mjs",
+    "tail": "wrangler tail",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
