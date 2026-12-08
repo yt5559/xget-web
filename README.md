@@ -51,50 +51,6 @@ npx wrangler deploy
 没有构建步骤，部署产物就是 `public/` + `src/index.js`。终端会直接打印
 `https://xget-link.<你的子域>.workers.dev`，打开即可使用。
 
-### 方式 C：GitHub 连 Cloudflare 自动部署
-
-**C-1 把项目传到 GitHub（全程网页，不用命令行）**
-
-1. 登录 GitHub → 右上 **+** → **New repository** → 仓库名如 `xget-link` → 选 Public 或 Private →
-   **不要**勾 “Add a README file”（项目里已有）→ **Create repository**
-2. 新仓库页面点 **uploading an existing file**（或 **Add file → Upload files**）
-3. 在 Finder 里打开本项目的 `xget-accelerator` 文件夹，`⌘A` 全选**里面的内容**（`public`、`src`、`scripts`、`test`、`docs`、`dist`、`package.json`、`wrangler.jsonc`、`README.md`、`LICENSE`），
-   拖进网页的上传框。注意拖的是**内容**而不是文件夹本身，否则仓库里会多一层 `xget-accelerator/`
-4. 按 `⌘⇧.` 显示隐藏文件，把 `.gitignore` 也拖进去（漏了不影响运行）
-5. 页面底部 **Commit changes** 提交
-6. 回到仓库首页确认根目录能看到 `wrangler.jsonc`、`package.json`、`public/`、`src/` —— 层级对了才能部署
-
-> 网页上传限制：单次 100 个文件、单文件 25 MB；本项目 20 个文件、共 676 KB，没问题。
-
-**C-2 在 Cloudflare 连接仓库**
-
-控制台 **Workers & Pages** → **Create** → **Connect to Git** → 授权 GitHub 并选择仓库 →
-构建命令 `npm install`、部署命令 `npx wrangler deploy` → **Deploy**。
-之后每次 push（或网页上改文件）都会自动重新部署，本地什么都不用装。
-私有仓库也可以，授权时勾选该仓库即可。
-
-> 想用命令行推送也可以：`git init && git add . && git commit -m "init"`，再
-> `git remote add origin https://github.com/<用户名>/xget-link.git`、`git push -u origin main`。
-> GitHub 不接受账号密码，密码处要填 [Personal Access Token](https://github.com/settings/tokens)（勾 `repo` 权限）。
-
-### 让全站默认使用某个域名（可选）
-
-编辑 `wrangler.jsonc`：
-
-```jsonc
-"vars": {
-  "XGET_DOMAIN": "xget.example.com"
-}
-```
-
-或临时覆盖：`npx wrangler deploy --var XGET_DOMAIN:xget.example.com`。
-用方式 A 部署时改不了 `wrangler.jsonc`，直接在 Worker 的 **Settings → Variables and Secrets** 里加一个文本变量 `XGET_DOMAIN`，保存后重新 Deploy 即可。
-页面里手填的域名优先级高于默认值。
-
-### 绑定自己的域名（可选）
-
-Cloudflare 控制台 → Workers 和 Pages → `xget-link` → 设置 → 域和路由 → 添加自定义域。
-自定义域根路径就是本页面，`/api/*` 由 Worker 处理。
 
 ### 本地调试（可选）
 
